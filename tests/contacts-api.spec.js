@@ -1,30 +1,31 @@
-import { test, expect } from '../fixtures/fixtures.js';
+import { test } from '../fixtures/fixtures.js';
 import { createContact } from '../fixtures/test-data.js';
 import { createEntity, getEntity, updateEntity, deleteEntity } from '../helpers/api-helper.js';
+import { ENDPOINTS, expectStatus, parseJson, verifyContact, verifyDeleted } from '../helpers/utils.js';
 
 test('contact CRUD via API', async ({ request, authToken }) => {
   // CREATE
   const input = createContact();
-  const created = await createEntity(request, authToken, '/contacts', input);
-  expect(created._id).toBeTruthy();
-  expect(created.lastName).toBe(input.lastName);
-  const path = `/contacts/${created._id}`;
+  const created = await createEntity(request, authToken, ENDPOINTS.contacts, input);
+  verifyContact(created, input);
+  const path = ENDPOINTS.contact(created._id);
 
   // READ
   const readRes = await getEntity(request, authToken, path);
-  expect(readRes.status()).toBe(200);
-  expect((await readRes.json()).email).toBe(input.email);
+  await expectStatus(readRes, 200, `GET ${path}`);
+  verifyContact(await parseJson(readRes), input);
 
-  // UPDATE
-  const updateRes = await updateEntity(request, authToken, path, { ...input, city: 'Pokhara' });
-  expect(updateRes.status()).toBe(200);
-  expect((await updateRes.json()).city).toBe('Pokhara');
+  // UPDATE, then confirm it was stored with a fresh GET
+  const updated = { ...input, city: 'Pokhara' };
+  const updateRes = await updateEntity(request, authToken, path, updated);
+  await expectStatus(updateRes, 200, `PUT ${path}`);
+  verifyContact(await parseJson(updateRes), updated);
+
+  const afterUpdate = await getEntity(request, authToken, path);
+  await expectStatus(afterUpdate, 200, `GET ${path} after update`);
+  verifyContact(await parseJson(afterUpdate), updated);
 
   // DELETE
   const deleteRes = await deleteEntity(request, authToken, path);
-  expect(deleteRes.status()).toBe(200);
-
-  // Confirm it's gone
-  const gone = await getEntity(request, authToken, path);
-  expect(gone.status()).toBe(404);
+  await verifyDeleted(request, authToken, path, deleteRes);
 });

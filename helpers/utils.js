@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { authHeaders } from './headers.js';
 
 export const ENDPOINTS = {
   users: '/users',
@@ -28,4 +29,11 @@ export function verifyContact(actual, expected) {
   for (const field of fields) {
     expect(actual[field], `field "${field}"`).toBe(expected[field]);
   }
+}   // <- this closing brace was missing
+
+// Delete must return 200, and the item must then be gone (404)
+export async function verifyDeleted(request, token, path, deleteRes) {
+  await expectStatus(deleteRes, 200, `DELETE ${path}`);
+  const res = await request.get(path, { headers: authHeaders(token) });
+  await expectStatus(res, 404, `GET ${path} after delete`);
 }

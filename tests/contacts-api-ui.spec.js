@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/fixtures.js';
 import { createContact, fullName } from '../fixtures/test-data.js';
 import { createEntity, getEntity, updateEntity, deleteEntity } from '../helpers/api-helper.js';
-import { ENDPOINTS, expectStatus, parseJson, verifyContact } from '../helpers/utils.js';
+import { ENDPOINTS, expectStatus, parseJson, verifyContact, verifyDeleted } from '../helpers/utils.js';
 
 test('contact CRUD via API is reflected in the UI', async ({
   page, request, authToken, loggedIn,
@@ -30,17 +30,17 @@ test('contact CRUD via API is reflected in the UI', async ({
   await expectStatus(updateRes, 200, `PUT ${path}`);
   verifyContact(await parseJson(updateRes), updated);
 
+  const afterUpdate = await getEntity(request, authToken, path);
+  await expectStatus(afterUpdate, 200, `GET ${path} after update`);
+  verifyContact(await parseJson(afterUpdate), updated);
+
   await page.reload();
   await expect(row).toContainText('Pokhara');
 
-  // DELETE (API) -> UI no longer shows it
+  // DELETE (API) -> API confirms 404, UI no longer shows it
   const deleteRes = await deleteEntity(request, authToken, path);
-  await expectStatus(deleteRes, 200, `DELETE ${path}`);
+  await verifyDeleted(request, authToken, path, deleteRes);
 
   await page.reload();
   await expect(row).toHaveCount(0);
-
-  // Confirm via API too
-  const gone = await getEntity(request, authToken, path);
-  await expectStatus(gone, 404, `GET ${path} after delete`);
 });

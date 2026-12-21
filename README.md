@@ -134,3 +134,5 @@ test('contact CRUD via API', async ({ request, authToken }) => {
 - **Hybrid tests:** the browser does not update by itself when data changes through the API, so `contacts-api-ui.spec.js` reloads the page after each API call and then asserts on the contact's row.
 - **Timing:** the app runs on Heroku and can be slow. Page objects wait for pages to be ready (`ready()`) before interacting, and the config sets longer timeouts.
 - **Artifacts:** screenshots and videos are saved to `test-results/` and attached to the HTML report. Both folders are git-ignored.
+- **Auth token and cleanup:** the `authToken` fixture logs the generated user in through the API and, after the test, deletes the user (`DELETE /users/me`) and checks that the account can no longer log in, so the shared server is not filled with test accounts.
+- **Delete validation:** deleting a contact is validated by the 200 response and then a 404 when fetching it again (`verifyDeleted` in `helpers/utils.js`).

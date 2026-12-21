@@ -6,6 +6,8 @@ import { ContactFormPage } from '../pages/contact-form.po.js';
 import { ContactDetailsPage } from '../pages/contact-details.po.js';
 import { createUser } from './test-data.js';
 import { loginAndGetToken, deleteEntity } from '../helpers/api-helper.js';
+import { ENDPOINTS } from '../helpers/utils.js';
+import { baseHeaders } from '../helpers/headers.js';
 
 export const test = base.extend({
   // Page objects
@@ -35,7 +37,17 @@ export const test = base.extend({
   authToken: async ({ request, registeredUser }, use) => {
     const token = await loginAndGetToken(request, registeredUser);
     await use(token);
-    await deleteEntity(request, token, '/users/me');
+
+    // Teardown: delete the user and validate it
+    const res = await deleteEntity(request, token, ENDPOINTS.me);
+    expect(res.status(), 'cleanup: DELETE /users/me should return 200').toBe(200);
+
+    // The deleted user must no longer be able to log in
+    const login = await request.post(ENDPOINTS.login, {
+      headers: baseHeaders,
+      data: { email: registeredUser.email, password: registeredUser.password },
+    });
+    expect(login.status(), 'cleanup: deleted user should not log in').toBe(401);
   },
 });
 
