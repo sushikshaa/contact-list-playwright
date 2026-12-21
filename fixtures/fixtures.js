@@ -5,6 +5,7 @@ import { ContactListPage } from '../pages/contact-list.po.js';
 import { ContactFormPage } from '../pages/contact-form.po.js';
 import { ContactDetailsPage } from '../pages/contact-details.po.js';
 import { createUser } from './test-data.js';
+import { loginAndGetToken, deleteEntity } from '../helpers/api-helper.js';
 
 export const test = base.extend({
   // Page objects
@@ -28,6 +29,13 @@ export const test = base.extend({
     await loginPage.login(registeredUser.email, registeredUser.password);
     await expect(page).toHaveURL(/contactList/);
     await use(registeredUser);
+  },
+
+  // API bearer token for the registered user. Teardown deletes the user.
+  authToken: async ({ request, registeredUser }, use) => {
+    const token = await loginAndGetToken(request, registeredUser);
+    await use(token);
+    await deleteEntity(request, token, '/users/me');
   },
 });
 
