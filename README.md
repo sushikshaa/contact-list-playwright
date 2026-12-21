@@ -34,6 +34,7 @@ UI and API tests for the [Thinking Tester Contact List app](https://thinking-tes
 │   ├── contact-list.po.js
 │   ├── contact-form.po.js      # shared by Add and Edit Contact
 │   └── contact-details.po.js
+    └── contacts-axios.spec.js  # Contact CRUD through the API using axios
 └── tests/
     ├── homepage.spec.js
     ├── login.spec.js
@@ -55,6 +56,7 @@ UI and API tests for the [Thinking Tester Contact List app](https://thinking-tes
 | `contact-details.spec.js` | Details page elements, displayed data, navigation, delete from details |
 | `contacts-api.spec.js` | Create, read, update and delete a contact through the API, with field-by-field verification and a 404 check after delete |
 | `contacts-api-ui.spec.js` | The same API CRUD flow, reloading the contact list after each step to confirm the UI shows the created, updated and deleted contact |
+| `contacts-axios.spec.js` | The same contact CRUD flow through the API using axios, with setup and cleanup in `beforeEach` and `afterEach` |
 
 ## Setup
 
@@ -78,6 +80,8 @@ npx playwright test tests/contacts.crud.spec.js
 
 # API tests only
 npx playwright test tests/contacts-api.spec.js
+# axios API tests
+npx playwright test tests/contacts-axios.spec.js
 
 # API changes checked in the browser
 npx playwright test tests/contacts-api-ui.spec.js --headed
